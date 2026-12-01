@@ -6,6 +6,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 
 object ContactesService {
     const val URL_CONTACTES = "https://jsonplaceholder.typicode.com/users"
@@ -17,16 +18,21 @@ object ContactesService {
             conexion.requestMethod = "GET"
             val codiResposta = conexion.responseCode
 
+            Log.d("CONTACTES", "Código HTTP: $codiResposta")
             if (codiResposta == HttpURLConnection.HTTP_OK) {
                 val lector = conexion.getInputStream().bufferedReader()
                 val text = lector.readText()
                 val contactes = parseja(text)
                 return contactes
             }else{
+                Log.e("ERROR DE LISTA","lista vacia, pasamos a local")
                 return emptyList()
+
             }
         }catch (e: Exception) {
+            Log.e("ERROR DE LISTA",e.toString())
             return emptyList()
+
         }finally {
             conexion.disconnect()
         }

@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import android.os.Handler
 import android.os.Looper
+import androidx.core.widget.doAfterTextChanged
 import androidx.transition.Visibility
 
 /**
@@ -62,15 +63,29 @@ class MainActivity : AppCompatActivity() {
 
         // TODO 2: el cercador ha de filtrar la llista a cada tecla.
         //
-        //         etCerca.doAfterTextChanged { text -> ... }
+            etCerca.doAfterTextChanged { text ->
+                val filtrats  = ContactesRepository.cerca(text.toString())
+                txtBuit.visibility = View.GONE
+
+                if (filtrats.isEmpty()){
+                    txtBuit.setText("No se ha encontrado ["+text+"]")
+                    txtBuit.visibility = View.VISIBLE
+                }else{
+                    adapter.actualitza(filtrats)
+                    txtBuit.visibility = View.GONE
+                }
+
+            }
 
         // TODO 3: el botó ha de tornar a carregar els contactes.
         //
-        //         btnActualitza.setOnClickListener { ... }
+            btnActualitza.setOnClickListener {
+                carrega()
+            }
 
         // TODO 4: el mètode demanaPermisNotificacions() ja està implementat.
-        //         Crida'l quan hagis carregat les dades (TODO 5), abans de
-        //         mostrar la notificació, i gestiona la denegació (TODO 6).
+        // Crida'l quan hagis carregat les dades (TODO 5), abans de
+        // mostrar la notificació, i gestiona la denegació (TODO 6).
         carrega()
     }
 
@@ -89,6 +104,7 @@ class MainActivity : AppCompatActivity() {
     private fun carrega() {
         // TODO: implementa la càrrega de dades
         pbCarga.visibility = View.VISIBLE //Muestra la barra de carga
+        txtAvis.visibility = View.GONE
         Thread {
             // Aquí irá el código que se ejecutará en segundo plano.
             var lista  = ContactesService.desDeXarxa()
