@@ -11,7 +11,11 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.os.Handler
+import android.os.Looper
+import androidx.transition.Visibility
 
 /**
  * MainActivity — la llista de contactes.
@@ -34,6 +38,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var txtAvis: TextView
     private lateinit var rvContactes: RecyclerView
 
+    private val adapter = ContacteAdapter()
+    private val filPrincipal = Handler(Looper.getMainLooper())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -49,8 +56,9 @@ class MainActivity : AppCompatActivity() {
         // TODO 1: crea el teu ContacteAdapter, assigna'l al RecyclerView i
         //         posa-li un LinearLayoutManager.
         //
-        //         rvContactes.layoutManager = LinearLayoutManager(this)
-        //         rvContactes.adapter = adapter
+                rvContactes.layoutManager = LinearLayoutManager(this)
+                rvContactes.adapter = adapter
+
 
         // TODO 2: el cercador ha de filtrar la llista a cada tecla.
         //
@@ -80,6 +88,29 @@ class MainActivity : AppCompatActivity() {
      */
     private fun carrega() {
         // TODO: implementa la càrrega de dades
+        pbCarga.visibility = View.VISIBLE //Muestra la barra de carga
+        Thread {
+            // Aquí irá el código que se ejecutará en segundo plano.
+            var lista  = ContactesService.desDeXarxa()
+            filPrincipal.post {
+                if (lista.isEmpty()) {
+                    // No hemos recibido contactos.
+                    lista = ContactesService.desDeRecurs(this)
+                    txtAvis.setText("Contactos cargados Localmente")
+                    txtAvis.visibility = View.VISIBLE
+
+                } else {
+                    // Hemos recibido contactos.
+                    txtAvis.visibility = View.GONE
+                }
+                demanaPermisNotificacions()
+                ContactesRepository.actualitza(lista) //actualiza la lista con los contactos obtenidos
+                adapter.actualitza(lista) //Carga la lista en el recyclerview
+                pbCarga.visibility = View.GONE //Oculta la barra de carga
+            }
+
+        }.start()
+
     }
 
     /**

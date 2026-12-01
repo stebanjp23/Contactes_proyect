@@ -12,6 +12,11 @@ class ContacteAdapter : RecyclerView.Adapter<ContacteAdapter.FilaViewHolder>() {
 
     private var contactes: List<Contacte> = emptyList()
 
+    fun actualitza(novs: List<Contacte>) {
+        contactes = novs
+        notifyDataSetChanged()
+    }
+
     override fun onCreateViewHolder( //	Crea la vista de una fila utilizando item_contacte.xml.
         parent: ViewGroup,
         viewType: Int
@@ -46,8 +51,6 @@ class ContacteAdapter : RecyclerView.Adapter<ContacteAdapter.FilaViewHolder>() {
         val tvCiutat : TextView = itemView.findViewById(R.id.tvCiutat)
         val tvCorreu : TextView = itemView.findViewById(R.id.tvCorreu)
         val chkFavorit : CheckBox = itemView.findViewById(R.id.chkFavorit)
-
-
 
     }
 
