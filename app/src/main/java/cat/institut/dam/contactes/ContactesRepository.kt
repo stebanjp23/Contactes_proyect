@@ -1,6 +1,4 @@
 package cat.institut.dam.contactes
-
-import android.graphics.Bitmap
 import android.net.Uri
 
 object ContactesRepository {
@@ -25,7 +23,7 @@ object ContactesRepository {
         return favorits.contains(id)
     }
 
-    fun lternaFavorit(id: Int){
+    fun alternaFavorit(id: Int){
         if (esFavorit(id)){
             favorits.remove(id)
         }else{
