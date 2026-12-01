@@ -1,5 +1,6 @@
 package cat.institut.dam.contactes
 
+import android.app.Activity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,7 +9,7 @@ import android.widget.Checkable
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
-class ContacteAdapter : RecyclerView.Adapter<ContacteAdapter.FilaViewHolder>() {
+class ContacteAdapter(private val onContacteClick: (Contacte) -> Unit) : RecyclerView.Adapter<ContacteAdapter.FilaViewHolder>() {
 
     private var contactes: List<Contacte> = emptyList()
 
@@ -20,6 +21,7 @@ class ContacteAdapter : RecyclerView.Adapter<ContacteAdapter.FilaViewHolder>() {
     override fun onCreateViewHolder( //	Crea la vista de una fila utilizando item_contacte.xml.
         parent: ViewGroup,
         viewType: Int
+
     ): ContacteAdapter.FilaViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_contacte,parent,false)
         return FilaViewHolder(view)
@@ -38,6 +40,9 @@ class ContacteAdapter : RecyclerView.Adapter<ContacteAdapter.FilaViewHolder>() {
 
         holder.chkFavorit.setOnCheckedChangeListener { button, bool -> ContactesRepository.alternaFavorit(contacto.id)  }
 
+        holder.itemView.setOnClickListener{
+            onContacteClick(contacto)
+        }
     }
 
     //Devuelve cuántos contactos hay en la lista.

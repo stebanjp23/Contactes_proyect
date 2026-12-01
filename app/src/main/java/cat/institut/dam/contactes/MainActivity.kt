@@ -1,6 +1,7 @@
 package cat.institut.dam.contactes
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -38,8 +39,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var txtBuit: TextView
     private lateinit var txtAvis: TextView
     private lateinit var rvContactes: RecyclerView
+    private val adapter = ContacteAdapter(
+        onContacteClick = {contacte ->
+            val intent = Intent(this, ContacteDetallActivity::class.java)
+            val detalle = ContacteDetallActivity()
+            intent.putExtra(detalle.EXTRA_ID,contacte.id)
+            startActivity(intent)
+        }
+    )
 
-    private val adapter = ContacteAdapter()
+
     private val filPrincipal = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -160,5 +169,10 @@ class MainActivity : AppCompatActivity() {
                 // TODO 6: avisa l'usuari que no es mostraran notificacions
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        carrega()
     }
 }
