@@ -1,6 +1,8 @@
 package cat.institut.dam.contactes
 
 import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -16,8 +18,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import android.os.Handler
 import android.os.Looper
+import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
 import androidx.transition.Visibility
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 
 /**
  * MainActivity — la llista de contactes.
@@ -54,6 +59,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        creaCanalNotificacions()
         Finestres.aplica(this, findViewById<View>(R.id.arrel))
 
         etCerca = findViewById(R.id.etCerca)
@@ -79,6 +85,7 @@ class MainActivity : AppCompatActivity() {
                 if (filtrats.isEmpty()){
                     txtBuit.setText("No se ha encontrado ["+text+"]")
                     txtBuit.visibility = View.VISIBLE
+                    adapter.actualitza(filtrats)
                 }else{
                     adapter.actualitza(filtrats)
                     txtBuit.visibility = View.GONE
@@ -128,10 +135,11 @@ class MainActivity : AppCompatActivity() {
                     // Hemos recibido contactos.
                     txtAvis.visibility = View.GONE
                 }
-                demanaPermisNotificacions()
+
                 ContactesRepository.actualitza(lista) //actualiza la lista con los contactos obtenidos
                 adapter.actualitza(lista) //Carga la lista en el recyclerview
                 pbCarga.visibility = View.GONE //Oculta la barra de carga
+                demanaPermisNotificacions()
             }
 
         }.start()
@@ -147,6 +155,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val permissio = Manifest.permission.POST_NOTIFICATIONS
         if (ContextCompat.checkSelfPermission(this, permissio) == PackageManager.PERMISSION_GRANTED) {
+            mostraNotificacio(ContactesRepository.llista.size)
             return
         }
         requestPermissions(arrayOf(permissio), REQUEST_NOTIFICACIONS)
@@ -167,12 +176,42 @@ class MainActivity : AppCompatActivity() {
                 grantResults[0] == PackageManager.PERMISSION_GRANTED
             if (!concedit) {
                 // TODO 6: avisa l'usuari que no es mostraran notificacions
+                Toast.makeText(this,"Notificaciones denegadas", Toast.LENGTH_SHORT).show()
+            }else{
+                mostraNotificacio(ContactesRepository.llista.size)
             }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        carrega()
+    private fun creaCanalNotificacions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val canal = NotificationChannel(
+                "contactes_carregats",
+                getString(R.string.canal_notificacions),
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(canal)
+        }
+    }
+
+    private fun mostraNotificacio(quantitat: Int) {
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        val notificacio = NotificationCompat.Builder(this, "contactes_carregats")
+            .setSmallIcon(R.drawable.ic_notificacio)
+            .setContentTitle(getString(R.string.notificacio_titol))
+            .setContentText(getString(R.string.notificacio_text, quantitat))
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat.from(this).notify(1, notificacio)
     }
 }
